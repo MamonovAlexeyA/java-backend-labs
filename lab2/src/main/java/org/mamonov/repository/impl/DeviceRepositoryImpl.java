@@ -3,8 +3,8 @@ package org.mamonov.repository.impl;
 import org.mamonov.entity.Device;
 import org.mamonov.exeption.DatabaseException;
 import org.mamonov.repository.DeviceRepository;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import java.io.InputStream;
 import java.sql.*;
@@ -14,7 +14,8 @@ import java.util.Properties;
 
 public class DeviceRepositoryImpl implements DeviceRepository {
 
-    private static final Logger log = LoggerFactory.getLogger(DeviceRepositoryImpl.class);
+    // Инициализация встроенного логера
+    private static final Logger log = Logger.getLogger(DeviceRepositoryImpl.class.getName());
 
     private final String url;
     private final String username;
@@ -28,10 +29,9 @@ public class DeviceRepositoryImpl implements DeviceRepository {
         );
     }
 
-    // Конструктор без static-блоков: читает application.properties
     public DeviceRepositoryImpl() {
         Properties props = new Properties();
-        try (InputStream in = getClass().getClassLoader().getResourceAsStream("application.properties")) {
+            try (InputStream in = getClass().getClassLoader().getResourceAsStream("application.properties")) {
             if (in == null) {
                 throw new IllegalStateException("Файл application.properties не найден!");
             }
@@ -61,7 +61,7 @@ public class DeviceRepositoryImpl implements DeviceRepository {
             ps.execute();
             log.info("Таблица device готова к работе");
         } catch (SQLException e) {
-            log.error("Ошибка при создании таблицы", e);
+            log.log(Level.SEVERE, "Ошибка при создании таблицы", e);
             throw new DatabaseException("Не удалось создать таблицу device", e);
         }
     }
@@ -78,12 +78,12 @@ public class DeviceRepositoryImpl implements DeviceRepository {
             if (rs.next()) {
                 int generatedId = rs.getInt("id");
                 device.setId(generatedId);
-                log.info("Сохранено устройство: {}", device);
+                log.info("Сохранено устройство: " + device);
                 return generatedId;
             }
             throw new DatabaseException("Не удалось получить сгенерированный id");
         } catch (SQLException e) {
-            log.error("Ошибка при сохранении устройства: {}", device, e);
+            log.log(Level.SEVERE, "Ошибка при сохранении устройства: " + device, e);
             throw new DatabaseException("Ошибка сохранения устройства", e);
         }
     }
@@ -99,10 +99,10 @@ public class DeviceRepositoryImpl implements DeviceRepository {
             if (rs.next()) {
                 return mapRowToDevice(rs);
             }
-            log.info("Устройство с id={} не найдено", id);
+            log.info("Устройство с id=" + id + " не найдено");
             return null;
         } catch (SQLException e) {
-            log.error("Ошибка поиска по id: {}", id, e);
+            log.log(Level.SEVERE, "Ошибка поиска по id: " + id, e);
             throw new DatabaseException("Ошибка поиска по id", e);
         }
     }
@@ -118,10 +118,10 @@ public class DeviceRepositoryImpl implements DeviceRepository {
             if (rs.next()) {
                 return mapRowToDevice(rs);
             }
-            log.info("Устройство с model='{}' не найдено", model);
+            log.info("Устройство с model='" + model + "' не найдено");
             return null;
         } catch (SQLException e) {
-            log.error("Ошибка поиска по модели: {}", model, e);
+            log.log(Level.SEVERE, "Ошибка поиска по модели: " + model, e);
             throw new DatabaseException("Ошибка поиска по модели", e);
         }
     }
@@ -137,10 +137,10 @@ public class DeviceRepositoryImpl implements DeviceRepository {
             while (rs.next()) {
                 list.add(new Device(rs.getInt("id"), rs.getString("model"), rs.getInt("battery_level")));
             }
-            log.info("Найдено устройств: {}", list.size());
+            log.info("Найдено устройств: " + list.size());
             return list;
         } catch (SQLException e) {
-            log.error("Ошибка при чтении всех устройств", e);
+            log.log(Level.SEVERE, "Ошибка при чтении всех устройств", e);
             throw new DatabaseException("Ошибка получения всех устройств", e);
         }
     }
@@ -160,10 +160,10 @@ public class DeviceRepositoryImpl implements DeviceRepository {
 
             int affectedRows = ps.executeUpdate();
             boolean success = affectedRows > 0;
-            log.info("Обновление устройства id={}: результат={}", device.getId(), success);
+            log.info("Обновление устройства id=" + device.getId() + ": результат=" + success);
             return success;
         } catch (SQLException e) {
-            log.error("Ошибка при обновлении устройства: {}", device, e);
+            log.log(Level.SEVERE, "Ошибка при обновлении устройства: " + device, e);
             throw new DatabaseException("Ошибка обновления устройства", e);
         }
     }
@@ -175,9 +175,9 @@ public class DeviceRepositoryImpl implements DeviceRepository {
 
             ps.setInt(1, id);
             ps.executeUpdate();
-            log.info("Удаление устройства id={} выполнено (идемпотентно)", id);
+            log.info("Удаление устройства id=" + id + " выполнено (идемпотентно)");
         } catch (SQLException e) {
-            log.error("Ошибка при удалении устройства id: {}", id, e);
+            log.log(Level.SEVERE, "Ошибка при удалении устройства id: " + id, e);
             throw new DatabaseException("Ошибка удаления устройства", e);
         }
     }
