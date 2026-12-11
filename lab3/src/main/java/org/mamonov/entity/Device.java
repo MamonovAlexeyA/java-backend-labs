@@ -7,6 +7,9 @@ public class Device {
     private String model;
     private Integer batteryLevel;
 
+    public Device() {
+    }
+
     public Device(String model, Integer batteryLevel) {
         this.model = model;
         this.batteryLevel = batteryLevel;
